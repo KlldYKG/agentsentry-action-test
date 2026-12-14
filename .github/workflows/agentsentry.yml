@@ -1,0 +1,79 @@
+name: agentsentry-action-test
+
+# Third-party verification of KlldYKG/agentsentry-cli@v0.1.0.
+# All credentials in this repo are fictional; committed on purpose.
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  demo-scan-expect-fail:
+    name: demo scan (exit 1 expected) on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan demo/ (expect failure above default high threshold)
+        id: scan
+        uses: KlldYKG/agentsentry-cli@v0.1.0
+        with:
+          path: demo
+          format: json
+          output: report-demo.json
+        continue-on-error: true
+
+      - name: Assert exit-code semantics and outputs
+        shell: bash
+        run: |
+          set -e
+          if [ "${{ steps.scan.outcome }}" != "failure" ]; then
+            echo "::error::expected action outcome 'failure' (exit 1), got '${{ steps.scan.outcome }}'"
+            exit 1
+          fi
+          if [ "${{ steps.scan.outputs.findings }}" -lt 1 ]; then
+            echo "::error::expected findings >= 1, got '${{ steps.scan.outputs.findings }}'"
+            exit 1
+          fi
+          if [ ! -f report-demo.json ]; then
+            echo "::error::report file report-demo.json was not written"
+            exit 1
+          fi
+          python -c "import json,sys; d=json.load(open('report-demo.json', encoding='utf-8')); sys.exit(0 if len(d['findings'])>=1 else 1)"
+          echo "OK (${{ matrix.os }}): exit 1 semantics, findings=${{ steps.scan.outputs.findings }}, report parsed"
+
+  clean-scan-expect-pass:
+    name: clean scan (exit 0 expected) on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan clean/ (expect pass, zero findings)
+        id: scan
+        uses: KlldYKG/agentsentry-cli@v0.1.0
+        with:
+          path: clean
+          format: json
+          output: report-clean.json
+
+      - name: Assert pass semantics
+        shell: bash
+        run: |
+          set -e
+          if [ "${{ steps.scan.outputs.findings }}" != "0" ]; then
+            echo "::error::expected findings == 0, got '${{ steps.scan.outputs.findings }}'"
+            exit 1
+          fi
+          if [ ! -f report-clean.json ]; then
+            echo "::error::report file report-clean.json was not written"
+            exit 1
+          fi
+          echo "OK (${{ matrix.os }}): exit 0 semantics, findings=0, report parsed"
