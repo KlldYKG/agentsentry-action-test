@@ -1,6 +1,6 @@
 name: agentsentry-action-test
 
-# Third-party verification of KlldYKG/agentsentry-cli@v0.1.0.
+# Third-party verification of KlldYKG/agentsentry-cli@v0.2.1.
 # All credentials in this repo are fictional; committed on purpose.
 
 on:
@@ -20,7 +20,7 @@ jobs:
 
       - name: Scan demo/ (expect failure above default high threshold)
         id: scan
-        uses: KlldYKG/agentsentry-cli@v0.1.0
+        uses: KlldYKG/agentsentry-cli@v0.2.1
         with:
           path: demo
           format: json
@@ -58,7 +58,7 @@ jobs:
 
       - name: Scan clean/ (expect pass, zero findings)
         id: scan
-        uses: KlldYKG/agentsentry-cli@v0.1.0
+        uses: KlldYKG/agentsentry-cli@v0.2.1
         with:
           path: clean
           format: json

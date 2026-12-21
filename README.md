@@ -1,7 +1,7 @@
 # agentsentry-action-test
 
 Independent third-party verification repository for the **AgentSentry GitHub
-Action** (`KlldYKG/agentsentry-cli@v0.1.0`).
+Action** (`KlldYKG/agentsentry-cli@v0.2.1`).
 
 This repo exists to prove that the published composite action works from a
 repository that does not contain the action's own source code, on both
